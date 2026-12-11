@@ -1,0 +1,34 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "io.github.walmerdelarosa.morfeo"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "io.github.walmerdelarosa.morfeo"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // La app web vive en /web: se empaqueta tal cual como assets del APK.
+    sourceSets {
+        main {
+            assets.srcDirs = ["../../web"]
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

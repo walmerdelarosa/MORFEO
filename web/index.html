@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0705">
+<title>Morfeo</title>
+<style>
+  :root{
+    --bg:#0a0705; --card:#15100c; --card2:#1d1610; --line:#2b2118;
+    --tx:#e9d3b8; --tx2:#a48b72; --tx3:#6d5a48; --acc:#d98b4a; --acc2:#9c5f2e;
+    --ok:#8fae6b; --warn:#c96b4f; --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+  main{max-width:560px;margin:0 auto;padding:20px 18px}
+  h1{font-size:1.55rem;margin:.2em 0 .1em;font-weight:650;letter-spacing:-.01em}
+  h2{font-size:1.15rem;margin:1.2em 0 .4em;font-weight:600}
+  h3{font-size:1rem;margin:0 0 .3em;font-weight:600}
+  p{margin:.4em 0}
+  small,.muted{color:var(--tx2)}
+  .dim{color:var(--tx3)}
+  a{color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px;margin:12px 0}
+  .card.alt{background:var(--card2)}
+  .pill{display:inline-block;font-size:.78rem;padding:3px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--tx2)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;font:inherit;font-weight:600;
+       background:var(--acc);color:#1a0f06;margin:10px 0;cursor:pointer}
+  .btn.sec{background:transparent;color:var(--tx);border:1px solid var(--line)}
+  .btn.ghost{background:transparent;color:var(--tx2);font-weight:500;padding:10px}
+  .btn:disabled{opacity:.4}
+  .row{display:flex;gap:10px;align-items:center}
+  .row>*{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .chip{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:99px;padding:9px 14px;font:inherit;font-size:.92rem;cursor:pointer}
+  .chip.on{background:var(--acc);color:#1a0f06;border-color:var(--acc);font-weight:600}
+  label.check{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  label.check:last-child{border-bottom:0}
+  label.check input{width:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}
+  textarea,input[type=time],select{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+  textarea{min-height:170px;resize:vertical}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0d0906ee;border-top:1px solid var(--line);
+       display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(6px);z-index:5}
+  nav.tabs a{flex:1;text-align:center;color:var(--tx3);text-decoration:none;font-size:.72rem;padding:6px 0}
+  nav.tabs a.on{color:var(--acc)}
+  nav.tabs svg{display:block;margin:0 auto 2px;width:22px;height:22px}
+  .steps{display:flex;gap:6px;margin:6px 0 14px}
+  .steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+  .steps i.on{background:var(--acc)}
+  .steps i.done{background:var(--acc2)}
+  .big{font-size:2.6rem;font-weight:300;font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}
+  .center{text-align:center}
+  .breath{position:relative;width:240px;height:240px;margin:22px auto}
+  .breath .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+  .breath .ball{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;
+       background:radial-gradient(circle at 50% 45%,#c9824699,#9c5f2e55 60%,#9c5f2e11);transform:scale(.35)}
+  .breath .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:var(--tx)}
+  .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+  .bar>div{height:100%;background:var(--acc2);width:0}
+  .guide{font-size:1.35rem;line-height:1.45;min-height:5.5em;text-align:center;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  #night{position:fixed;inset:0;background:#000;z-index:20;display:none;color:#3b2c20;user-select:none}
+  #night.show{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+  #night .ntext{font-size:1.4rem;line-height:1.5;max-width:520px}
+  #night .nctl{display:none;margin-top:28px;width:100%;max-width:360px}
+  #night.ctl .nctl{display:block}
+  #night .btn{background:#1b130d;color:#b08d6d}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:30;font-size:.9rem}
+  .ev h3{margin-top:4px}
+  .lvl{font-size:.75rem;padding:2px 8px;border-radius:6px;margin-left:4px;vertical-align:2px}
+  .lvl.m{background:#3b4a26;color:#c6dca4}.lvl.b{background:#4a3b22;color:#e3c48d}.lvl.mb{background:#4a2a22;color:#e5a58f}
+  ol.refs{padding-left:20px;font-size:.86rem;color:var(--tx2)}
+  ol.refs li{margin:8px 0;word-break:break-word}
+  .stat{display:flex;gap:10px}.stat div{flex:1;background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:1.5rem;font-weight:600;color:var(--tx)}
+  .stat span{font-size:.75rem;color:var(--tx2)}
+  ul.tight{padding-left:20px;margin:.3em 0}ul.tight li{margin:4px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="night" aria-live="polite">
+  <div class="ntext" id="ntext"></div>
+  <div class="nctl" id="nctl"></div>
+</div>
+
+<script>
+"use strict";
+/* ===================== Almacenamiento (solo en el dispositivo) ===================== */
+const KEY = "morfeo.v1";
+const DEFAULTS = {
+  setup:false, bedtime:"23:00", phase:1, phaseNights:0,
+  voice:true, tones:true, volume:0.6, nights:{}, history:[]
+};
+let mem = null;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULTS, JSON.parse(raw)); }catch(e){}
+  return mem ? mem : JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){
+  mem = S;
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+let S = load();
+
+/* ===================== Fechas ===================== */
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+// La "noche" va de mediodía a mediodía: a las 02:00 del día 11 sigue siendo la noche del 10.
+const nightKey = (t=Date.now()) => ymd(new Date(t - 12*3600e3));
+const morningKey = (t=Date.now()) => ymd(new Date(t - 18*3600e3));
+function cutoffTime(){
+  const [h,m] = S.bedtime.split(":").map(Number);
+  let mins = h*60+m - PHASES[Math.min(S.phase,4)].cutoff;
+  mins = (mins + 1440) % 1440;
+  return pad(Math.floor(mins/60))+":"+pad(mins%60);
+}
+const fmtDate = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("es",{weekday:"short",day:"numeric",month:"short"}); };
+
+/* ===================== Programa por fases ===================== */
+const PHASES = {
+  1:{ name:"Cambiar el contenido", cutoff:30,
+      rule:"Desde 30 min antes de dormir: nada de redes, chats, noticias ni juegos. Solo Morfeo.",
+      why:"El uso interactivo (juegos, chats, varias apps a la vez) es lo que más se asocia a dormirse tarde.",
+      checks:["Activé «No molestar»","Activé la escala de grises o el modo hora de dormir","Bajé el brillo al mínimo","Cerré redes, chats y noticias"],
+      steps:["check","dump","breath","pmr","sound"] },
+  2:{ name:"Pantalla mínima", cutoff:60,
+      rule:"Desde 60 min antes de dormir: sin redes ni chats. Los ejercicios se hacen con la pantalla en negro.",
+      why:"Ampliamos la ventana sin celular de forma progresiva, en lugar de cortar de golpe.",
+      checks:["Llevo 60 min sin redes ni chats","«No molestar» y escala de grises activados","Brillo al mínimo"],
+      steps:["check","dump","breathDark","scan","sound"] },
+  3:{ name:"Solo audio", cutoff:120,
+      rule:"Desde 2 h antes de dormir: sin redes. El celular solo pone audio y queda a más de un brazo de distancia.",
+      why:"El tiempo de pantalla ya en la cama es el que más se asocia a dormir menos.",
+      checks:["Llevo 2 h sin redes ni chats","Tengo papel y lápiz en la mesa de noche","El celular quedará lejos de la cama","«No molestar» activado"],
+      steps:["check","paper","breathDark","sound"] },
+  4:{ name:"Fuera del cuarto", cutoff:120,
+      rule:"El celular duerme fuera del cuarto. Haces la rutina de memoria, sin pantalla.",
+      why:"Último paso: la rutina ya no depende del teléfono.",
+      checks:["Llevo 2 h sin redes","Tengo despertador o parlante alternativo","Voy a cargar el celular fuera del cuarto"],
+      steps:["check","learn","offline"] },
+  5:{ name:"Mantenimiento", cutoff:120,
+      rule:"Lo lograste. Mantén el celular fuera del cuarto. Si recaes varias noches, vuelve a la fase 3.",
+      why:"", checks:[], steps:["learn","offline"] }
+};
+
+/* ===================== Audio: señales suaves y voz ===================== */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function tone(f1, f2, dur, gain=0.045){
+  if(!S.tones) return; const c = ac(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+  o.type="sine"; o.frequency.setValueAtTime(f1,t); o.frequency.linearRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+Math.min(1.2,dur*.3));
+  g.gain.linearRampToValueAtTime(gain*.8,t+dur*.75); g.gain.linearRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.05);
+}
+let esVoice = null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  esVoice = vs.find(v=>/^es[-_](CO|419|MX|US)/i.test(v.lang)) || vs.find(v=>/^es/i.test(v.lang)) || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+const NATIVE = window.MorfeoAndroid || null; // presente solo dentro del APK
+const canSpeak = () => (NATIVE && NATIVE.canSpeak()) || ("speechSynthesis" in window);
+function say(text){
+  if(!S.voice) return;
+  if(NATIVE && NATIVE.canSpeak()){ NATIVE.speak(text); return; }
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = esVoice ? esVoice.lang : "es-ES"; if(esVoice) u.voice = esVoice;
+    u.rate = .82; u.pitch = .9; u.volume = .8;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const hush = () => { try{ if(NATIVE) NATIVE.stopSpeaking(); speechSynthesis.cancel(); }catch(e){} };
+
+/* Mantener la pantalla encendida (en negro) durante los ejercicios guiados */
+let wake = null;
+async function keepAwake(on){
+  if(NATIVE){ try{ NATIVE.keepScreenOn(!!on); }catch(e){} return; }
+  try{
+    if(on && "wakeLock" in navigator && !wake){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release",()=>wake=null); }
+    if(!on && wake){ await wake.release(); wake = null; }
+  }catch(e){}
+}
+
+/* ===================== Generador de sonidos (sin archivos externos) ===================== */
+const SR = 22050;
+const SOUNDS = {
+  rosa:{ label:"Ruido rosa", desc:"Suave y parejo" },
+  marron:{ label:"Ruido marrón", desc:"Grave, como un rumor" },
+  lluvia:{ label:"Lluvia", desc:"Lluvia ligera" },
+  ambiente:{ label:"Música ambiente", desc:"Acordes lentos, sin ritmo" }
+};
+const soundCache = {};
+function seamless(buf, fade){
+  // Cruza el final con el inicio para que el bucle no tenga cortes.
+  const n = buf.length - fade, out = new Float32Array(n);
+  for(let i=0;i<n;i++) out[i] = buf[i];
+  for(let i=0;i<fade;i++){ const a = i/fade; out[i] = buf[n+i]*(1-a) + buf[i]*a; }
+  return out;
+}
+function genNoise(type){
+  const secs = 24, fade = SR, N = SR*secs + fade, b = new Float32Array(N);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,br=0;
+  for(let i=0;i<N;i++){
+    const w = Math.random()*2-1;
+    if(type==="marron"){ br = (br + 0.02*w)/1.02; b[i] = br*3.2; continue; }
+    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520;
+    b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+    b[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926;
+  }
+  if(type==="lluvia"){
+    let lp = 0;
+    for(let i=0;i<N;i++){ lp += 0.35*(b[i]-lp); b[i] = lp*0.55; }
+    const drops = Math.floor(secs*55);
+    for(let d=0; d<drops; d++){
+      const at = Math.floor(Math.random()*(N-SR*0.05)), len = Math.floor(SR*(0.006+Math.random()*0.03));
+      const amp = 0.04+Math.random()*0.16; let hp=0, prev=0;
+      for(let j=0;j<len;j++){ const w=Math.random()*2-1; hp = 0.7*(hp + w - prev); prev = w; b[at+j] += hp*amp*Math.exp(-j/(len*0.25)); }
+    }
+  }
+  return seamless(b, fade);
+}
+function genAmbient(){
+  const seg = 12, chords = [[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,196,261.63,329.63],[98,146.83,196,246.94]];
+  const L = seg*chords.length, N = SR*L, out = new Float32Array(N), win = 18;
+  chords.forEach((ch, ci)=>{
+    const start = ci*seg - 3;
+    for(let i=0;i<N;i++){
+      const t = i/SR; let tl = ((t - start) % L + L) % L;
+      if(tl >= win) continue;
+      const env = Math.pow(Math.sin(Math.PI*tl/win), 2);
+      let v = 0;
+      ch.forEach((f,k)=>{ const p = 2*Math.PI*tl; v += (Math.sin(p*f) + 0.5*Math.sin(p*f*1.003) + 0.12*Math.sin(p*f*2)) / (1+k*0.35); });
+      out[i] += v*env;
+    }
+  });
+  return out;
+}
+function toWav(f32){
+  let peak = 0; for(let i=0;i<f32.length;i++) peak = Math.max(peak, Math.abs(f32[i]));
+  const k = peak ? 0.85/peak : 1, n = f32.length, buf = new ArrayBuffer(44+n*2), v = new DataView(buf);
+  const w = (o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,SR,true); v.setUint32(28,SR*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,"data"); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++) v.setInt16(44+i*2, Math.max(-1,Math.min(1,f32[i]*k))*32767, true);
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+function soundURL(id){
+  if(!soundCache[id]) soundCache[id] = toWav(id==="ambiente" ? genAmbient() : genNoise(id));
+  return soundCache[id];
+}
+const player = { el:null, id:null, endAt:0, timer:null, base:0.6 };
+function playSound(id, minutes){
+  stopSound();
+  const a = new Audio(soundURL(id)); a.loop = true; a.volume = S.volume;
+  player.el = a; player.id = id; player.base = S.volume;
+  player.endAt = minutes ? Date.now() + minutes*60e3 : 0;
+  a.play().catch(()=>{});
+  if("mediaSession" in navigator){ try{ navigator.mediaSession.metadata = new MediaMetadata({title:SOUNDS[id].label, artist:"Morfeo"}); }catch(e){} }
+  player.timer = setInterval(()=>{
+    if(!player.el || !player.endAt) return;
+    const left = player.endAt - Date.now();
+    if(left <= 0){ stopSound(); return; }
+    if(left < 90e3) player.el.volume = player.base * Math.max(0, left/90e3);   // desvanecimiento final
+  }, 1000);
+}
+function stopSound(){
+  if(player.timer) clearInterval(player.timer);
+  if(player.el){ player.el.pause(); player.el.src = ""; }
+  player.el = null; player.id = null; player.endAt = 0; player.timer = null;
+  if(location.hash==="#sonidos") render();
+}
+
+/* ===================== Utilidades de interfaz ===================== */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+function h(html){ app.innerHTML = html; window.scrollTo(0,0); }
+function toast(msg){ const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICONS = {
+  inicio:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sonidos:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>',
+  progreso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  evidencia:'<path d="M5 3h10l4 4v14H5z M9 12h6 M9 16h6"/>',
+  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
+};
+function tabs(active){
+  const items = [["inicio","Esta noche"],["sonidos","Sonidos"],["progreso","Progreso"],["evidencia","Evidencia"],["ajustes","Ajustes"]];
+  $("#tabs").style.display = active===null ? "none" : "flex";
+  $("#tabs").innerHTML = items.map(([id,l])=>`<a href="#${id}" class="${id===active?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>${l}</a>`).join("");
+}
+
+/* ===================== Pantalla negra ===================== */
+const night = { tapAt:0, onExit:null };
+function showNight(text, controlsHTML, onExit){
+  const n = $("#night"); n.className = "show"; $("#ntext").innerHTML = text || ""; $("#nctl").innerHTML = controlsHTML || "";
+  night.onExit = onExit || null;
+}
+function hideNight(){ $("#night").className = ""; }
+$("#night").addEventListener("click", e=>{
+  if(e.target.closest(".nctl")) return;
+  const now = Date.now();
+  if(now - night.tapAt < 400) $("#night").classList.toggle("ctl");
+  night.tapAt = now;
+});
+
+/* ===================== Registro de noches ===================== */
+function rec(k){ return S.nights[k] || (S.nights[k] = { phase:S.phase, done:false }); }
+function completeNight(stepsDone){
+  const k = nightKey(), r = rec(k);
+  if(!r.done){ r.done = true; r.phase = S.phase; r.at = new Date().toISOString(); r.steps = stepsDone; if(S.phase<5) S.phaseNights++; }
+  save();
+}
+function phaseRelapses(){
+  return Object.values(S.nights).filter(r=>r.phase===S.phase && r.morning && r.morning.usedPhone).length;
+}
+
+/* ===================== Vistas ===================== */
+function viewWelcome(){
+  tabs(null);
+  h(`
+  <h1>Morfeo</h1>
+  <p class="muted">Un programa de 4 semanas para dejar el celular en las noches, paso a paso.</p>
+  <div class="card">
+    <h3>Cómo funciona</h3>
+    <ul class="tight">
+      <li><b>Semana 1.</b> Cambias redes y juegos por una rutina relajante en esta app.</li>
+      <li><b>Semana 2.</b> Amplías la desconexión y los ejercicios se hacen con la pantalla en negro.</li>
+      <li><b>Semana 3.</b> El celular solo pone audio, lejos de la cama.</li>
+      <li><b>Semana 4.</b> El celular duerme fuera del cuarto y haces la rutina de memoria.</li>
+    </ul>
+    <p class="muted">Cada mañana respondes 3 preguntas. Si una semana fue difícil, la app te sugiere repetirla.</p>
+  </div>
+  <div class="card">
+    <h3>¿A qué hora quieres dormirte?</h3>
+    <input type="time" id="bt" value="${S.bedtime}">
+  </div>
+  <div class="card alt"><small>Tus datos se guardan solo en este dispositivo; no se envían a ningún servidor. Morfeo no reemplaza una consulta médica: si te cuesta dormir casi todas las noches desde hace semanas, consulta a un profesional de la salud.</small></div>
+  <button class="btn" id="go">Empezar</button>`);
+  $("#go").onclick = ()=>{ S.bedtime = $("#bt").value || "23:00"; S.setup = true; S.history.push({phase:1, at:new Date().toISOString()}); save(); location.hash="#inicio"; };
+}
+
+function morningCard(){
+  const hr = new Date().getHours();
+  if(hr < 4 || hr >= 19) return "";
+  const k = morningKey(), r = S.nights[k];
+  if(!r || !r.done || r.morning) return "";
+  const list = r.dump ? `<details class="card alt"><summary>Tu lista de anoche</summary><p style="white-space:pre-wrap">${esc(r.dump)}</p></details>` : "";
+  return `<div class="card" id="mcard">
+    <span class="pill">Buenos días · ${fmtDate(k)}</span>
+    <h2 style="margin-top:.5em">¿Cómo te fue anoche?</h2>
+    <p class="muted">Calidad del sueño</p>
+    <div class="chips" data-q="quality">${["Muy mala","Mala","Regular","Buena","Muy buena"].map((l,i)=>`<button class="chip" data-v="${i+1}">${l}</button>`).join("")}</div>
+    <p class="muted">¿Volviste a usar el celular después de la rutina?</p>
+    <div class="chips" data-q="usedPhone"><button class="chip" data-v="0">No</button><button class="chip" data-v="1">Sí</button></div>
+    <p class="muted">¿Cuánto crees que tardaste en dormirte?</p>
+    <div class="chips" data-q="latency">${["< 15 min","15–30 min","30–60 min","> 1 h"].map((l,i)=>`<button class="chip" data-v="${i}">${l}</button>`).join("")}</div>
+    <button class="btn" id="msave" disabled>Guardar</button>
+  </div>${list}`;
+}
+function bindMorning(){
+  const c = $("#mcard"); if(!c) return;
+  const ans = {};
+  c.querySelectorAll(".chips").forEach(g=>{
+    g.addEventListener("click", e=>{
+      const b = e.target.closest(".chip"); if(!b) return;
+      g.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+      ans[g.dataset.q] = Number(b.dataset.v);
+      $("#msave").disabled = !("quality" in ans && "usedPhone" in ans);
+    });
+  });
+  $("#msave").onclick = ()=>{
+    const r = S.nights[morningKey()];
+    r.morning = { quality:ans.quality, usedPhone:!!ans.usedPhone, latency:("latency" in ans)?ans.latency:null, at:new Date().toISOString() };
+    save(); toast("Guardado"); render();
+  };
+}
+
+function viewHome(){
+  tabs("inicio");
+  const P = PHASES[S.phase], k = nightKey(), r = S.nights[k], doneTonight = r && r.done;
+  const total = S.phase<5 ? `Fase ${S.phase} de 4 · noche ${Math.min(S.phaseNights+ (doneTonight?0:1),7)} de 7` : "Programa completado";
+  let weekCard = "";
+  if(S.phase<5 && S.phaseNights>=7){
+    const rel = phaseRelapses();
+    const repeat = rel >= 3;
+    weekCard = `<div class="card alt">
+      <h3>${S.phase<4?"Semana completada":"¡Terminaste las 4 semanas!"}</h3>
+      <p class="muted">${repeat ? `Reportaste ${rel} noches con uso del celular después de la rutina. Te sugerimos repetir esta fase antes de avanzar.` : `Reportaste ${rel} noche(s) con uso del celular después de la rutina. Puedes avanzar.`}</p>
+      <div class="row"><button class="btn ${repeat?"":"sec"}" id="rep">Repetir fase</button><button class="btn ${repeat?"sec":""}" id="adv">${S.phase<4?"Avanzar a fase "+(S.phase+1):"Pasar a mantenimiento"}</button></div>
+    </div>`;
+  }
+  h(`
+  <p class="dim" style="margin:0">${new Date().toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}</p>
+  <h1>Esta noche</h1>
+  ${morningCard()}
+  ${weekCard}
+  <div class="card">
+    <span class="pill">${total}</span>
+    <h2 style="margin:.5em 0 .2em">${P.name}</h2>
+    <p>${P.rule}</p>
+    ${S.phase<5?`<p class="muted">Hora de corte: <b style="color:var(--tx)">${cutoffTime()}</b> · Dormir: <b style="color:var(--tx)">${S.bedtime}</b></p>`:""}
+    ${P.why?`<p class="dim" style="font-size:.88rem">${P.why}</p>`:""}
+    ${doneTonight
+      ? `<p style="color:var(--ok)">✓ Rutina de esta noche completada.</p><button class="btn sec" onclick="location.hash='#sonidos'">Poner un sonido</button>`
+      : `<button class="btn" id="start">Empezar rutina</button>`}
+  </div>
+  <div class="card alt">
+    <h3>Si no te duermes</h3>
+    <p class="muted" style="font-size:.92rem">No tomes el celular. Si te sientes frustrado o muy despierto, levántate a otro lugar con luz tenue, haz algo tranquilo y vuelve a la cama cuando tengas sueño.</p>
+  </div>`);
+  bindMorning();
+  const st = $("#start"); if(st) st.onclick = ()=>{ ac(); startRoutine(); };
+  const rep = $("#rep"); if(rep) rep.onclick = ()=>{ S.phaseNights = 0; S.history.push({phase:S.phase, at:new Date().toISOString(), repeat:true}); save(); render(); };
+  const adv = $("#adv"); if(adv) adv.onclick = ()=>{ S.phase++; S.phaseNights = 0; S.history.push({phase:S.phase, at:new Date().toISOString()}); save(); toast("Nueva fase: "+PHASES[S.phase].name); render(); };
+}
+
+/* ===================== Rutina guiada ===================== */
+let R = null; // estado de la rutina en curso
+let runner = null; // temporizador activo
+function stopRunner(){ if(runner){ clearInterval(runner); runner = null; } hush(); }
+function startRoutine(){
+  R = { steps: PHASES[S.phase].steps.slice(), i:0, done:[] };
+  location.hash = "#rutina";
+}
+function nextStep(name){
+  stopRunner(); keepAwake(false); hideNight();
+  if(name) R.done.push(name);
+  R.i++; render();
+}
+function stepHeader(title){
+  return `<div class="steps">${R.steps.map((_,i)=>`<i class="${i<R.i?"done":i===R.i?"on":""}"></i>`).join("")}</div>
+  <div class="row" style="justify-content:space-between"><span class="pill">Paso ${R.i+1} de ${R.steps.length}</span><button class="btn ghost" style="flex:0;width:auto;margin:0" id="quit">Salir</button></div>
+  <h1>${title}</h1>`;
+}
+function bindQuit(){ const q=$("#quit"); if(q) q.onclick=()=>{ stopRunner(); keepAwake(false); hideNight(); R=null; location.hash="#inicio"; }; }
+
+function viewRoutine(){
+  tabs(null);
+  stopRunner();
+  if(!R){ location.hash="#inicio"; return; }
+  const step = R.steps[R.i];
+  if(step===undefined){ location.hash="#inicio"; return; }
+  ({check:stepCheck, dump:stepDump, paper:stepPaper, breath:()=>stepBreath(false), breathDark:()=>stepBreath(true),
+    pmr:()=>stepGuided("pmr"), scan:()=>stepGuided("scan"), sound:stepSound, learn:stepLearn, offline:stepOffline})[step]();
+  bindQuit();
+}
+
+function stepCheck(){
+  const P = PHASES[S.phase];
+  h(`${stepHeader("Preparación")}
+    <p class="muted">Marca lo que ya hiciste. No es un examen: sirve para que lo notes.</p>
+    <div class="card">${P.checks.map((c,i)=>`<label class="check"><input type="checkbox" data-i="${i}"><span>${c}</span></label>`).join("")}</div>
+    <details class="card alt"><summary>¿Cómo activo la escala de grises?</summary>
+      <p class="muted" style="font-size:.9rem">En Android suele estar en <i>Ajustes → Bienestar digital → Modo hora de dormir</i> (también llamado «Modo descanso»), donde puedes programar escala de grises y «No molestar» a tu hora de corte. El nombre exacto cambia según la marca del teléfono.</p></details>
+    <button class="btn" id="nx">Continuar</button>`);
+  $("#nx").onclick = ()=>{ const n=[...document.querySelectorAll("input[type=checkbox]")].filter(x=>x.checked).length; const r=rec(nightKey()); r.checks=n; save(); nextStep("check"); };
+}
+
+function stepDump(){
+  const r = rec(nightKey());
+  h(`${stepHeader("Descarga mental")}
+    <p class="muted">Escribe lo que tienes pendiente para los próximos días. Cuanto más específico, mejor. Así no tienes que repasarlo en la cama.</p>
+    <div class="big" id="tm">5:00</div>
+    <textarea id="tx" placeholder="Ej.: Mañana 8 a. m. enviar el resumen del semillero a la profesora…">${esc(r.dump||"")}</textarea>
+    <button class="btn" id="nx">Listo</button>`);
+  const end = Date.now()+5*60e3;
+  runner = setInterval(()=>{ const l=Math.max(0,end-Date.now()); $("#tm").textContent = Math.floor(l/60e3)+":"+pad(Math.floor(l/1e3)%60); if(!l){ stopRunner(); tone(392,392,1.5); } },500);
+  $("#tx").oninput = e=>{ r.dump = e.target.value; save(); };
+  $("#nx").onclick = ()=>{ r.dump = $("#tx").value; save(); nextStep("dump"); };
+}
+
+function stepPaper(){
+  h(`${stepHeader("Descarga en papel")}
+    <p>Esta semana la lista de pendientes va en <b>papel</b>, no en el celular.</p>
+    <div class="card"><p class="muted">Escribe durante unos 5 minutos lo que tienes que hacer en los próximos días, lo más concreto posible. Deja la hoja en la mesa de noche.</p></div>
+    <button class="btn" id="nx">Ya escribí</button>`);
+  $("#nx").onclick = ()=>nextStep("paper");
+}
+
+/* Respiración lenta: inhalar 4 s, exhalar 6 s (≈ 6 respiraciones por minuto) */
+function stepBreath(dark){
+  let mins = dark ? 5 : 4;
+  h(`${stepHeader("Respiración lenta")}
+    <p class="muted">Inhala por la nariz 4 segundos, exhala lento 6 segundos. Sin forzar. ${dark?"La pantalla se pondrá negra; guíate por el sonido.":""}</p>
+    <div class="breath"><div class="ring"></div><div class="ball" id="ball"></div><div class="lbl" id="lbl">Listo</div></div>
+    <p class="muted center">Duración</p>
+    <div class="chips" style="justify-content:center" id="dur">${[3,5,8].map(m=>`<button class="chip ${m===mins?"on":""}" data-m="${m}">${m} min</button>`).join("")}</div>
+    <button class="btn" id="go">Empezar</button>
+    <button class="btn ghost" id="sk">Saltar este paso</button>`);
+  $("#dur").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; mins=+b.dataset.m; $("#dur").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); };
+  $("#sk").onclick = ()=>nextStep(null);
+  $("#go").onclick = ()=>{
+    ac(); keepAwake(true);
+    const ball = $("#ball"), lbl = $("#lbl"), IN=4, OUT=6, end = Date.now()+mins*60e3;
+    let phase = null;
+    if(dark) showNight("Inhala con el tono que sube, exhala con el que baja.<br><br><span style='font-size:.9rem'>Toca dos veces para ver controles</span>",
+      `<button class="btn" id="nstop">Terminar respiración</button>`);
+    if(dark) $("#nstop").onclick = ()=>nextStep("breath");
+    const t0 = Date.now();
+    runner = setInterval(()=>{
+      const now = Date.now();
+      if(now >= end){ tone(330,262,2.5); nextStep("breath"); return; }
+      const c = ((now - t0)/1000) % (IN+OUT), inh = c < IN;
+      const s = inh ? .35 + .65*(c/IN) : 1 - .65*((c-IN)/OUT);
+      ball.style.transform = `scale(${s})`;
+      lbl.textContent = inh ? "Inhala" : "Exhala";
+      if(dark && Date.now()-t0 > 8000) $("#ntext").innerHTML = "";
+      const p = inh ? "in" : "out";
+      if(p !== phase){ phase = p; inh ? tone(196,294,IN-.1,.05) : tone(294,196,OUT-.1,.05); }
+    }, 50);
+  };
+}
+
+/* Relajación muscular progresiva y escaneo corporal: guiones con tiempos */
+const SCRIPTS = {
+  pmr:{ title:"Relajación muscular", intro:"Vas a tensar cada grupo de músculos unos 5 segundos, sin dolor, y luego soltar. Fíjate en la diferencia.",
+    groups:[["las manos","Cierra los puños con fuerza"],["los brazos","Dobla los codos y aprieta los bíceps"],["los hombros","Sube los hombros hacia las orejas"],
+            ["la frente","Arruga la frente"],["la mandíbula","Aprieta suavemente los dientes"],["el abdomen","Tensa el abdomen"],
+            ["las piernas","Estira las piernas y aprieta los muslos"],["los pies","Flexiona los dedos de los pies hacia abajo"]],
+    build(){ const s=[{d:12,t:this.intro}]; this.groups.forEach(([g,a])=>{ s.push({d:6,t:a+"…",cue:"tense"}); s.push({d:16,t:"Suelta "+g+". Nota cómo se aflojan.",cue:"release"}); }); s.push({d:40,t:"Ahora todo tu cuerpo está pesado y suelto. Respira lento."}); return s; } },
+  scan:{ title:"Escaneo corporal", intro:"Lleva la atención a cada parte del cuerpo, sin cambiar nada. Si la mente se va, vuelve con amabilidad.",
+    parts:["los pies","las pantorrillas","las rodillas y los muslos","la cadera","el abdomen, que sube y baja","el pecho","la espalda","los hombros","los brazos y las manos","el cuello","la cara: mandíbula, ojos, frente","todo el cuerpo a la vez"],
+    build(){ const s=[{d:15,t:this.intro}]; this.parts.forEach(p=>s.push({d:28,t:"Nota "+p+". Peso, temperatura, contacto con la cama.",cue:"soft"})); s.push({d:30,t:"Quédate así, descansando."}); return s; } }
+};
+function stepGuided(kind){
+  const sc = SCRIPTS[kind], seq = sc.build(), total = seq.reduce((a,b)=>a+b.d,0);
+  const dark = S.phase >= 2;
+  h(`${stepHeader(sc.title)}
+    <p class="muted">Acuéstate cómodo. Dura unos ${Math.round(total/60)} min. ${S.voice && canSpeak() ? "Una voz te guiará." : "Sigue el texto o los tonos."} ${dark?"La pantalla se pondrá negra.":""}</p>
+    <div class="guide" id="gd">${sc.intro}</div>
+    <div class="bar"><div id="pb"></div></div>
+    <button class="btn" id="go">Empezar</button>
+    <button class="btn ghost" id="sk">Saltar este paso</button>`);
+  $("#sk").onclick = ()=>nextStep(null);
+  $("#go").onclick = ()=>{
+    ac(); keepAwake(true); $("#go").style.display="none";
+    if(dark) showNight("", `<button class="btn" id="nstop">Terminar este paso</button>`);
+    if(dark) $("#nstop").onclick = ()=>nextStep(kind);
+    let idx = -1, t0 = Date.now(), acc = 0;
+    const starts = seq.map(s=>{ const a=acc; acc+=s.d; return a; });
+    runner = setInterval(()=>{
+      const el = (Date.now()-t0)/1000;
+      if(el >= total){ tone(330,262,2.5); nextStep(kind); return; }
+      let j = starts.findIndex((s,k)=> el>=s && el < s+seq[k].d);
+      $("#pb").style.width = (100*el/total)+"%";
+      if(j !== idx && j >= 0){
+        idx = j; const st = seq[j];
+        $("#gd").textContent = st.t; if(dark) $("#ntext").textContent = st.t;
+        if(st.cue==="tense") tone(262,330,1.2); else if(st.cue==="release") tone(330,220,2); else if(st.cue==="soft") tone(220,220,1,.03);
+        say(st.t);
+      }
+    }, 250);
+  };
+}
+
+function soundPicker(defaultMin){
+  return `<div class="chips" id="snd">${Object.entries(SOUNDS).map(([id,s],i)=>`<button class="chip ${i===0?"on":""}" data-s="${id}">${s.label}</button>`).join("")}</div>
+  <p class="muted">Se apaga solo en</p>
+  <div class="chips" id="tmr">${[15,30,45,60].map(m=>`<button class="chip ${m===defaultMin?"on":""}" data-m="${m}">${m} min</button>`).join("")}</div>
+  <p class="muted">Volumen</p><input type="range" id="vol" min="0.05" max="1" step="0.05" value="${S.volume}">`;
+}
+function bindPicker(){
+  const sel = { s:Object.keys(SOUNDS)[0], m:Number(($("#tmr .chip.on")||{dataset:{m:30}}).dataset.m) };
+  $("#snd").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; sel.s=b.dataset.s; $("#snd").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); };
+  $("#tmr").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; sel.m=+b.dataset.m; $("#tmr").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); };
+  $("#vol").oninput = e=>{ S.volume = +e.target.value; save(); if(player.el){ player.el.volume = S.volume; player.base = S.volume; } };
+  return sel;
+}
+function goodnight(soundOn){
+  const ctl = `${soundOn?`<p id="left" style="color:#6d5a48"></p><button class="btn" id="nsnd">Detener sonido</button>`:""}<button class="btn" id="nexit">Salir de la pantalla negra</button>`;
+  showNight(`Buenas noches.<br><span style="font-size:1rem">Deja el celular lejos de la cama.<br>Toca dos veces para ver controles.</span>`, ctl);
+  setTimeout(()=>{ if($("#night").className.includes("show")) $("#ntext").innerHTML=""; }, 8000);
+  const upd = setInterval(()=>{ const l=$("#left"); if(!l) return clearInterval(upd); if(!player.endAt){ l.textContent="Sonido detenido"; return; } const m=Math.max(0,Math.ceil((player.endAt-Date.now())/60e3)); l.textContent=`Se apaga en ${m} min`; }, 1000);
+  if(soundOn) $("#nsnd").onclick = ()=>{ stopSound(); };
+  $("#nexit").onclick = ()=>{ clearInterval(upd); hideNight(); R=null; location.hash="#inicio"; render(); };
+}
+function stepSound(){
+  h(`${stepHeader("Sonido para dormir")}
+    <p class="muted">Elige un sonido de fondo. Al empezar, la pantalla queda en negro y el sonido se apaga solo, bajando de a poco. Pon el celular boca abajo${S.phase>=3?", lejos de la cama":""}.</p>
+    ${soundPicker(30)}
+    <button class="btn" id="go">Empezar y apagar pantalla</button>
+    <button class="btn sec" id="ns">Terminar sin sonido</button>`);
+  const sel = bindPicker();
+  $("#go").onclick = ()=>{ $("#go").textContent="Preparando sonido…"; setTimeout(()=>{ playSound(sel.s, sel.m); completeNight(R.done.concat("sound")); goodnight(true); }, 30); };
+  $("#ns").onclick = ()=>{ completeNight(R.done); goodnight(false); };
+}
+
+function stepLearn(){
+  h(`${stepHeader("Tu rutina sin celular")}
+    <p class="muted">Desde ahora la haces de memoria, ya acostado y con la luz apagada:</p>
+    <div class="card">
+      <h3>1. Respiración 4–6</h3><p class="muted">Inhala contando hasta 4, exhala contando hasta 6. Haz unas 20 respiraciones.</p>
+      <h3>2. Tensar y soltar</h3><p class="muted">Manos, brazos, hombros, frente, mandíbula, abdomen, piernas y pies: 5 s de tensión, luego suelta y nota la diferencia.</p>
+      <h3>3. Escaneo corporal</h3><p class="muted">Recorre el cuerpo de los pies a la cabeza, notando peso y temperatura.</p>
+      <h3>4. Si no te duermes</h3><p class="muted">Levántate a otro lugar con luz tenue, haz algo tranquilo y vuelve cuando tengas sueño. Sin celular.</p>
+    </div>
+    <button class="btn" id="nx">Me la sé</button>`);
+  $("#nx").onclick = ()=>nextStep("learn");
+}
+function stepOffline(){
+  h(`${stepHeader("Celular fuera del cuarto")}
+    <p>Ahora lleva el celular a cargar fuera del cuarto. Si necesitas despertador, usa uno aparte.</p>
+    <div class="card alt"><p class="muted">Mañana, cuando lo recojas, Morfeo te preguntará cómo dormiste.</p></div>
+    <button class="btn" id="nx">Hecho, buenas noches</button>`);
+  $("#nx").onclick = ()=>{ completeNight(R.done.concat("offline")); R=null;
+    h(`<div class="center" style="padding-top:30vh"><h1>Buenas noches</h1><p class="muted">Deja el celular fuera del cuarto.</p><button class="btn sec" onclick="location.hash='#inicio'">Volver</button></div>`); };
+}
+
+/* ===================== Sonidos (acceso directo) ===================== */
+function viewSounds(){
+  tabs("sonidos");
+  const playing = player.el ? `<div class="card alt"><p>Sonando: <b>${SOUNDS[player.id].label}</b>${player.endAt?` · se apaga en ${Math.max(0,Math.ceil((player.endAt-Date.now())/60e3))} min`:""}</p>
+    <div class="row"><button class="btn sec" id="stop">Detener</button><button class="btn" id="dark">Pantalla negra</button></div></div>` : "";
+  h(`<h1>Sonidos</h1>
+    <p class="muted">Todos se generan en el teléfono; funcionan sin internet.</p>
+    ${playing}
+    <div class="card">${soundPicker(30)}
+      <button class="btn" id="go">Reproducir</button></div>
+    ${S.phase>=4?`<div class="card alt"><small>Estás en la fase ${S.phase}: lo ideal es usar un parlante o dormir sin sonido, con el celular fuera del cuarto.</small></div>`:""}`);
+  const sel = bindPicker();
+  $("#go").onclick = ()=>{ ac(); $("#go").textContent="Preparando…"; setTimeout(()=>{ playSound(sel.s, sel.m); render(); },30); };
+  if($("#stop")) $("#stop").onclick = ()=>{ stopSound(); render(); };
+  if($("#dark")) $("#dark").onclick = ()=>goodnight(true);
+}
+
+/* ===================== Progreso ===================== */
+function viewProgress(){
+  tabs("progreso");
+  const keys = Object.keys(S.nights).sort();
+  const done = keys.filter(k=>S.nights[k].done);
+  const mornings = done.map(k=>S.nights[k].morning).filter(Boolean);
+  const clean = mornings.filter(m=>!m.usedPhone).length;
+  let streak = 0; { let t = Date.now(); if(!(S.nights[nightKey(t)]||{}).done) t -= 864e5; while((S.nights[nightKey(t)]||{}).done){ streak++; t -= 864e5; } }
+  const last = []; for(let i=13;i>=0;i--) last.push(nightKey(Date.now()-i*864e5));
+  const W=330, H=120, bw=W/14;
+  const bars = last.map((k,i)=>{ const r=S.nights[k]||{}, q=r.morning?r.morning.quality:0, x=i*bw+3, hh = q? q*18 : (r.done?6:2);
+    const col = !r.done ? "#2b2118" : r.morning && r.morning.usedPhone ? "#c96b4f" : "#d98b4a";
+    return `<rect x="${x}" y="${100-hh}" width="${bw-6}" height="${hh}" rx="3" fill="${col}"/>${i%2===0?`<text x="${x+(bw-6)/2}" y="116" font-size="9" fill="#6d5a48" text-anchor="middle">${Number(k.slice(8))}</text>`:""}`; }).join("");
+  const lat = ["< 15 min","15–30 min","30–60 min","> 1 h"];
+  const latLast = mornings.slice(-7).filter(m=>m.latency!=null);
+  const latAvg = latLast.length ? lat[Math.round(latLast.reduce((a,m)=>a+m.latency,0)/latLast.length)] : "—";
+  h(`<h1>Progreso</h1>
+    <div class="stat"><div><b>${done.length}</b><span>noches con rutina</span></div><div><b>${streak}</b><span>racha actual</span></div><div><b>${mornings.length?Math.round(100*clean/mornings.length)+"%":"—"}</b><span>noches sin volver al celular</span></div></div>
+    <div class="card"><h3>Últimas 14 noches</h3>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Calidad del sueño por noche">${bars}</svg>
+      <p class="muted" style="font-size:.82rem">Altura = calidad del sueño reportada. <span style="color:#d98b4a">■</span> sin celular después de la rutina · <span style="color:#c96b4f">■</span> volviste al celular · <span style="color:#4a3a2c">■</span> sin rutina</p>
+      <p class="muted" style="font-size:.88rem">Tiempo típico para dormirte (últimos 7 registros): <b style="color:var(--tx)">${latAvg}</b></p>
+    </div>
+    <div class="card"><h3>Fases</h3>
+      ${[1,2,3,4].map(p=>`<p style="margin:6px 0">${p<S.phase?"✓":p===S.phase?"▸":"·"} <span class="${p>S.phase?"dim":""}">Fase ${p}: ${PHASES[p].name}</span>${p===S.phase?` <span class="pill">${S.phaseNights}/7</span>`:""}</p>`).join("")}
+      ${S.phase===5?`<p style="color:var(--ok)">✓ Programa completado · mantenimiento</p>`:""}
+    </div>
+    <p class="dim" style="font-size:.8rem">Estos registros son tu autoevaluación; sirven para ver tendencias, no son una medición clínica del sueño.</p>`);
+}
+
+/* ===================== Evidencia ===================== */
+function viewEvidence(){
+  tabs("evidencia");
+  const E = [
+    ["Reducir el celular de forma progresiva","b",
+     "En un ensayo aleatorizado pequeño (n = 30 estudiantes con nomofobia), restringir el celular de forma progresiva (30 → 60 → 120 min antes de dormir) junto con psicoeducación y respiración lenta mejoró la eficiencia del sueño y el tiempo para dormirse más que la restricción estándar de 2 h [2].",
+     "Muestra pequeña, 14 días, población muy específica. Morfeo adapta ese esquema a 4 semanas."],
+    ["Qué tipo de pantalla importa","b",
+     "En adolescentes medidos con cámaras y acelerómetros, el uso interactivo (juegos, multitarea) se asoció con dormirse más tarde, y cada 10 min de pantalla ya en la cama, con unos 3 min menos de sueño [1].",
+     "Estudio observacional en jóvenes de 11 a 14 años; no prueba causalidad ni se extrapola directamente a adultos."],
+    ["Escala de grises","b",
+     "En un experimento de campo aleatorizado (n = 112), activar la escala de grises redujo de inmediato el tiempo de pantalla medido objetivamente [3]. Un estudio cualitativo con estudiantes describió menos atracción por el teléfono y mejor sueño al combinar grises y dejarlo lejos de la cama [4].",
+     "Midieron uso del celular, no sueño de forma objetiva."],
+    ["Lista de pendientes antes de dormir","b",
+     "En un ensayo con polisomnografía (n = 57 adultos jóvenes), escribir 5 min una lista de tareas pendientes hizo que se durmieran más rápido que escribir sobre tareas ya hechas; más especificidad, más rápido [5].",
+     "Un solo estudio, muestra pequeña, una noche en laboratorio."],
+    ["Relajación muscular y respiración","m",
+     "La guía de práctica clínica de la AASM sugiere (recomendación condicional) la terapia de relajación como componente único para el insomnio crónico en adultos [6]. La respiración lenta se incluyó en el ensayo de restricción progresiva [2], pero no tiene evidencia propia sólida como tratamiento aislado.",
+     "La AASM recomienda como primera línea la TCC-I completa (cognitive behavioral therapy for insomnia), no la relajación sola."],
+    ["Atención plena (escaneo corporal)","m",
+     "Un metaanálisis de 18 ensayos (1654 participantes) encontró evidencia moderada de que la meditación de atención plena mejora la calidad del sueño frente a controles no específicos, sin diferencia frente a tratamientos de sueño basados en evidencia [7].",
+     "Los programas estudiados duraban semanas; el escaneo corporal de Morfeo es una versión breve."],
+    ["Música","m",
+     "Una revisión Cochrane (13 ensayos, 1007 adultos) halló evidencia de certeza moderada de que escuchar música 25–60 min al día mejora la calidad subjetiva del sueño en personas con insomnio [8].",
+     "No hubo mejoras claras en medidas objetivas del sueño."],
+    ["Ruido blanco, rosa o marrón","mb",
+     "Una revisión sistemática de 34 estudios no encontró evidencia sólida a favor de la estimulación auditiva, aunque tampoco efectos adversos en uso breve [9].",
+     "Se incluye como apoyo para enmascarar ruido y como puente para soltar el celular, no como tratamiento."],
+    ["Higiene del sueño sola","m",
+     "La AASM sugiere no usar la higiene del sueño como única intervención para el insomnio crónico [6]. Por eso Morfeo combina varios componentes y no se limita a dar consejos.",
+     ""]
+  ];
+  const L = {m:"Moderada",b:"Baja",mb:"Muy baja / sin efecto claro"};
+  const refs = [
+    'Brosnan B, Haszard JJ, Meredith-Jones KA, Wickham SR, Galland BC, Taylor RW. Screen use at bedtime and sleep duration and quality among youths. JAMA Pediatr. 2024;178(11):1147-54. doi:<a href="https://doi.org/10.1001/jamapediatrics.2024.2914">10.1001/jamapediatrics.2024.2914</a>',
+    'Alaya WB, Dhahbi W, Souissi MA, Jebabli N, Ceylan Hİ, Ceylan NB, et al. Progressive smartphone restriction combined with psychoeducational guidance and pre-sleep autonomic regulation improves sleep efficiency and time-of-day cognitive performance in physically active students with nomophobia: a randomized controlled trial. Life (Basel). 2026;16(2):212. doi:<a href="https://doi.org/10.3390/life16020212">10.3390/life16020212</a>',
+    'Zimmermann L, Sobolev M. Digital strategies for screen time reduction: a randomized field experiment. Cyberpsychol Behav Soc Netw. 2023;26(1):42-9. doi:<a href="https://doi.org/10.1089/cyber.2022.0027">10.1089/cyber.2022.0027</a>',
+    'Myers E, Drees ET, Cain J. An intervention utilizing the salience principle to reduce pharmacy students\' psychological attraction to smartphones. Am J Pharm Educ. 2022;86(4):8717. doi:<a href="https://doi.org/10.5688/ajpe8717">10.5688/ajpe8717</a>',
+    'Scullin MK, Krueger ML, Ballard HK, Pruett N, Bliwise DL. The effects of bedtime writing on difficulty falling asleep: a polysomnographic study comparing to-do lists and completed activity lists. J Exp Psychol Gen. 2018;147(1):139-46. doi:<a href="https://doi.org/10.1037/xge0000374">10.1037/xge0000374</a>',
+    'Edinger JD, Arnedt JT, Bertisch SM, Carney CE, Harrington JJ, Lichstein KL, et al. Behavioral and psychological treatments for chronic insomnia disorder in adults: an American Academy of Sleep Medicine clinical practice guideline. J Clin Sleep Med. 2021;17(2):255-62. doi:<a href="https://doi.org/10.5664/jcsm.8986">10.5664/jcsm.8986</a>',
+    'Rusch HL, Rosario M, Levison LM, Olivera A, Livingston WS, Wu T, et al. The effect of mindfulness meditation on sleep quality: a systematic review and meta-analysis of randomized controlled trials. Ann N Y Acad Sci. 2019;1445(1):5-16. doi:<a href="https://doi.org/10.1111/nyas.13996">10.1111/nyas.13996</a>',
+    'Jespersen KV, Pando-Naude V, Koenig J, Jennum P, Vuust P. Listening to music for insomnia in adults. Cochrane Database Syst Rev. 2022;8(8):CD010459. doi:<a href="https://doi.org/10.1002/14651858.CD010459.pub3">10.1002/14651858.CD010459.pub3</a>',
+    'Capezuti E, Pain K, Alamag E, Chen X, Philibert V, Krieger AC. Systematic review: auditory stimulation and sleep. J Clin Sleep Med. 2022;18(6):1697-709. doi:<a href="https://doi.org/10.5664/jcsm.9860">10.5664/jcsm.9860</a>'
+  ];
+  h(`<h1>Evidencia</h1>
+    <p class="muted">Qué dice la investigación sobre cada componente de Morfeo. <b>Evidencia</b> = lo que reportan los estudios; <b>Límites</b> = lo que no permiten concluir.</p>
+    ${E.map(([t,l,ev,lim])=>`<div class="card ev"><h3>${t}<span class="lvl ${l}">${L[l]}</span></h3><p style="font-size:.93rem">${ev}</p>${lim?`<p class="muted" style="font-size:.86rem"><b>Límites:</b> ${lim}</p>`:""}</div>`).join("")}
+    <div class="card alt"><small>El nivel de evidencia es una valoración resumida de los autores de Morfeo a partir del diseño y la certeza que reportan los estudios. Morfeo es una herramienta de hábitos, no un tratamiento. Si el insomnio es frecuente y persistente, la primera línea recomendada es la TCC-I con un profesional [6].</small></div>
+    <h2>Referencias</h2><ol class="refs">${refs.map(r=>`<li>${r}</li>`).join("")}</ol>`);
+}
+
+/* ===================== Ajustes ===================== */
+function viewSettings(){
+  tabs("ajustes");
+  h(`<h1>Ajustes</h1>
+    <div class="card"><h3>Hora objetivo para dormir</h3><input type="time" id="bt" value="${S.bedtime}">
+      <p class="muted" style="font-size:.88rem">Tip: programa en tu teléfono el «Modo hora de dormir» de Bienestar digital a tu hora de corte (${cutoffTime()}).</p></div>
+    <div class="card">
+      <label class="check"><input type="checkbox" id="vo" ${S.voice?"checked":""}><span>Voz guía ${canSpeak()?"":"<small>(no disponible en este dispositivo)</small>"}</span></label>
+      <label class="check"><input type="checkbox" id="to" ${S.tones?"checked":""}><span>Tonos suaves de guía</span></label>
+    </div>
+    <div class="card"><h3>Fase actual</h3>
+      <select id="ph">${[1,2,3,4,5].map(p=>`<option value="${p}" ${p===S.phase?"selected":""}>${p<5?"Fase "+p+": ":""}${PHASES[p].name}</option>`).join("")}</select>
+      <p class="muted" style="font-size:.85rem">Cambiarla reinicia el conteo de noches de la fase.</p></div>
+    <div class="card"><h3>Tus datos</h3><p class="muted" style="font-size:.9rem">Se guardan solo en este dispositivo.</p>
+      <button class="btn sec" id="exp">Copiar mis datos (JSON)</button>
+      <button class="btn sec" id="del" style="color:var(--warn)">Borrar todo y empezar de cero</button></div>
+    <p class="dim center" style="font-size:.8rem">Morfeo 1.0</p>`);
+  $("#bt").onchange = e=>{ S.bedtime = e.target.value||S.bedtime; save(); toast("Hora guardada"); };
+  $("#vo").onchange = e=>{ S.voice = e.target.checked; save(); if(S.voice) say("Así suena la voz guía."); };
+  $("#to").onchange = e=>{ S.tones = e.target.checked; save(); if(S.tones){ ac(); tone(262,330,1.2); } };
+  $("#ph").onchange = e=>{ S.phase = +e.target.value; S.phaseNights = 0; S.history.push({phase:S.phase, at:new Date().toISOString(), manual:true}); save(); toast("Fase cambiada"); };
+  $("#exp").onclick = async ()=>{ const t = JSON.stringify(S,null,1); try{ await navigator.clipboard.writeText(t); toast("Copiado"); }catch(e){ h(`<h1>Tus datos</h1><textarea style="min-height:60vh">${esc(t)}</textarea><button class="btn" onclick="location.hash='#ajustes';render()">Volver</button>`); } };
+  $("#del").onclick = ()=>{ if($("#del").dataset.c){ try{ localStorage.removeItem(KEY); }catch(e){} mem=null; S = JSON.parse(JSON.stringify(DEFAULTS)); save(); location.hash="#bienvenida"; render(); } else { $("#del").dataset.c="1"; $("#del").textContent="Toca otra vez para confirmar"; } };
+}
+
+/* ===================== Enrutador ===================== */
+function render(){
+  const r = (location.hash||"#inicio").slice(1);
+  if(!S.setup && r!=="evidencia") return viewWelcome();
+  if(r!=="rutina"){ stopRunner(); }
+  ({inicio:viewHome, rutina:viewRoutine, sonidos:viewSounds, progreso:viewProgress, evidencia:viewEvidence, ajustes:viewSettings, bienvenida:viewWelcome}[r] || viewHome)();
+}
+window.addEventListener("hashchange", render);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && wake===null && runner) keepAwake(true); });
+render();
+</script>
+</body>
+</html>
