@@ -32,7 +32,7 @@ La base científica de cada componente está en [`docs/EVIDENCIA.md`](docs/EVIDE
 ## Instalar el APK
 
 1. Abre la pestaña **Releases** del repositorio y descarga `Morfeo.apk` de la versión más reciente. (También queda como artefacto **Morfeo-apk** en cada ejecución de **Actions**.)
-3. En el teléfono, abre `Morfeo.apk`. Android te pedirá permitir la instalación desde esa fuente (Chrome o el gestor de archivos).
+2. En el teléfono, abre `Morfeo.apk`. Android te pedirá permitir la instalación desde esa fuente (Chrome o el gestor de archivos).
 
 Para publicar una versión nueva, crea un **Release** en GitHub (pestaña Releases → «Draft a new release», etiqueta `v1.1`, etc.). El workflow compila el APK y lo adjunta automáticamente.
 
